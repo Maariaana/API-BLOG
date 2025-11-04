@@ -6,7 +6,6 @@ export class PostsService {
   constructor(private prisma: PrismaService) {}
 
   async findAll(authorId?: number, date?: string) {
-    // Filtro dinâmico
     const where: any = {};
     if (authorId) where.authorId = Number(authorId);
     if (date) {

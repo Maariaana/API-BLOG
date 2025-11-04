@@ -15,13 +15,11 @@ export class AuthorsController {
     return this.authorsService.findOne(Number(id));
   }
 
-  // Criar autor com usuário novo
   @Post('create-with-user')
   createWithNewUser(@Body() body: { name: string; email: string; bio?: string }) {
     return this.authorsService.createWithNewUser(body);
   }
 
-  // Criar autor com usuário já existente
   @Post('create-with-existing-user')
   createWithExistingUser(@Body() body: { userId: number; bio?: string }) {
     return this.authorsService.createWithExistingUser(body.userId, body.bio);

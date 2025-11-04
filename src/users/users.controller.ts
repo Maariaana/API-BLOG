@@ -28,7 +28,6 @@ export class UsersController {
     return this.usersService.update(Number(id), body);
   }
 
-  // ✅ Adiciona post aos favoritos do usuário
   @Post(':id/favorites/:postId')
   addFavorite(
     @Param('id') id: string,
@@ -37,7 +36,6 @@ export class UsersController {
     return this.usersService.addFavorite(Number(id), Number(postId));
   }
 
-  // ✅ Lista favoritos do usuário
   @Get(':id/favorites')
   getFavorites(@Param('id') id: string) {
     return this.usersService.getFavorites(Number(id));

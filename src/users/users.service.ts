@@ -6,7 +6,6 @@ import { Prisma } from '@prisma/client';
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
-  // Lista todos os usuários
   findAll() {
     return this.prisma.user.findMany({
       include: {
@@ -30,9 +29,7 @@ export class UsersService {
     });
   }
 
-  // Cria um novo usuário
   async create(data: { name: string; email: string; bio?: string }) {
-    // Verifica se o email já existe
     const existingUser = await this.prisma.user.findUnique({
       where: { email: data.email },
     });
@@ -47,7 +44,6 @@ export class UsersService {
       },
     });
 
-    // Se houver bio, cria também o registro no Author
     if (data.bio) {
       await this.prisma.author.create({
         data: { userId: user.id, bio: data.bio },
@@ -57,7 +53,6 @@ export class UsersService {
     return user;
   }
 
-  // Atualiza um usuário existente
   async update(
     id: number | string,
     data: { name?: string; email?: string; bio?: string },
@@ -72,13 +67,11 @@ export class UsersService {
 
     if (name) userData.name = name;
 
-    // Valida e atualiza email
     if (email) {
       const existingUser = await this.prisma.user.findUnique({
         where: { email },
       });
       if (existingUser && existingUser.id !== parsedId) {
-        // retorna 409 em vez de Error genérico
         throw new ConflictException('Este email já está em uso por outro usuário.');
       }
       userData.email = email;
@@ -90,7 +83,6 @@ export class UsersService {
         data: userData,
       });
 
-      // Atualiza bio (Author)
       if (bio) {
         const author = await this.prisma.author.findUnique({
           where: { userId: parsedId },
@@ -102,7 +94,6 @@ export class UsersService {
             data: { bio },
           });
         } else {
-          // cria se ainda não existir
           await this.prisma.author.create({
             data: { userId: parsedId, bio },
           });
@@ -111,7 +102,6 @@ export class UsersService {
 
       return user;
     } catch (err: any) {
-      // captura violação de unicidade do Prisma (opcional)
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
         throw new ConflictException('Constraint violation: email já em uso.');
       }
@@ -119,14 +109,12 @@ export class UsersService {
     }
   }
 
-  // Adiciona um post aos favoritos do usuário
   async addFavorite(userId: number, postId: number) {
     return this.prisma.favorite.create({
       data: { userId, postId },
     });
   }
 
-  // Lista os posts favoritos de um usuário
   async getFavorites(userId: number) {
     return this.prisma.favorite.findMany({
       where: { userId },

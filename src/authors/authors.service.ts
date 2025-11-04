@@ -19,18 +19,16 @@ export class AuthorsService {
     });
   }
 
-  // Criar autor usando um usuário existente
   createWithExistingUser(userId: number, bio?: string) {
     return this.prisma.author.create({
       data: {
         bio,
-        userId, // apenas userId, sem "user" direto
+        userId,
       },
       include: { user: true, posts: true },
     });
   }
 
-  // Criar autor e usuário novo ao mesmo tempo ou conectar a um existente
   async createWithNewUser(data: { name: string; email: string; bio?: string }) {
     const { name, email, bio } = data;
 
@@ -39,8 +37,8 @@ export class AuthorsService {
         bio,
         user: {
           connectOrCreate: {
-            where: { email },      // procura por email existente
-            create: { name, email } // cria se não existir
+            where: { email },
+            create: { name, email }
           },
         },
       },
